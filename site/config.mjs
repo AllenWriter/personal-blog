@@ -23,8 +23,12 @@ export const site = {
 
 /**
  * Columns of the magazine. `indexed: false` keeps a column out of the home
- * page, the archive and the feeds, and out of search engines unless the
- * post's account is listed in `indexAccounts`.
+ * page's main stream, the archive and the feeds, and out of search engines
+ * unless the post's account is listed in `indexAccounts`.
+ *
+ * `clip: true` marks a 剪报 source. Those posts share the home clipping band
+ * and the /blog/wechat index, and stay out of the main stream.
+ * `clipKind: 'note'` is a reading note (Bilibili), not a WeChat reprint.
  */
 export const series = [
   {
@@ -66,10 +70,20 @@ export const series = [
     id: 'wechat',
     title: '剪报',
     short: '剪报',
-    description: '从别的公众号剪下来、值得再读一遍的文章。版权归原作者。',
+    description: '从别处剪下来、值得再读一遍的文章和视频笔记。版权归原作者。',
     indexed: false,
+    clip: true,
     // Accounts in this column that search engines may index anyway.
     indexAccounts: ['二小姐后花园'],
+  },
+  {
+    id: 'bilibili',
+    title: 'B站剪报',
+    short: 'B站',
+    description: 'B 站视频的读后摘要，不是全文转载，也不是原片画面。版权归原作者。',
+    indexed: false,
+    clip: true,
+    clipKind: 'note',
   },
 ]
 

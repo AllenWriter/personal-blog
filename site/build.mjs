@@ -184,12 +184,14 @@ function renderEdition(locale, editions, enabled, { css, js, hash, sitemap }) {
     const list = posts.filter((p) => p.series === s.id)
     if (!list.length) continue
     const info = t.seriesInfo(s.id)
+    const extras = s.id === 'wechat' ? posts.filter((p) => p.seriesMeta.clip && p.series !== 'wechat') : []
+    const shown = list.length + extras.length
     page(lp(`/blog/${s.id}`), {
       title: info.title,
       description: info.description,
       indexed: s.indexed,
       alternates: sectionAlternates(`/blog/${s.id}`),
-      body: t.archivePage({ posts: list, active: s.id, title: info.title, description: S.seriesDek(info.description, list.length) }),
+      body: t.archivePage({ posts: list, active: s.id, title: info.title, description: S.seriesDek(info.description, shown), extras }),
       jsonLd: s.indexed ? [breadcrumbs([[site.name, lp('/')], [info.title, lp(`/blog/${s.id}`)]])] : [],
     })
     if (s.indexed) sitemap.push({ path: lp(`/blog/${s.id}`), lastmod: list[0]?.date, priority: '0.8' })

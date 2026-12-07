@@ -109,10 +109,12 @@ export function layout({
     .join('\n')
 
   const bare = stripLocale(path)
+  const seriesId = bare.match(/^\/blog\/([^/]+)/)?.[1]
+  const clipNav = seriesId && seriesById.get(seriesId)?.clip ? '/blog/wechat' : null
   const activeHref = bare === '/' ? '/' : bare.startsWith('/blog/podcast')
     ? '/blog/podcast'
-    : bare.startsWith('/blog/wechat')
-      ? '/blog/wechat'
+    : clipNav
+      ? clipNav
       : ['/blog', '/docs', '/about'].find((h) => bare === h || bare.startsWith(`${h}/`))
 
   return `<!doctype html>
@@ -226,9 +228,21 @@ function kicker(post) {
   }`
 }
 
+function isReprint(post) {
+  return Boolean(post.account) && post.seriesMeta?.clipKind !== 'note'
+}
+
+function isNote(post) {
+  return post.seriesMeta?.clipKind === 'note'
+}
+
 function byline(post) {
   if (post.kind === 'doc') return `<span>${S.docMinutes(post.minutes)}</span>`
-  const who = post.account ? esc(S.reposted(post.account)) : esc(S.by(post.author ?? site.author.name))
+  const who = isNote(post)
+    ? esc(S.noteBy(post.author ?? site.author.name, post.account))
+    : post.account
+      ? esc(S.reposted(post.account))
+      : esc(S.by(post.author ?? site.author.name))
   return `<span>${who}</span><time datetime="${post.date}">${formatDate(L, post.date)}</time><span>${S.minutes(post.minutes)}</span>`
 }
 
@@ -246,7 +260,8 @@ function cover(post, { sizes = '(min-width: 60rem) 40rem, 100vw', eager = false 
 }
 
 export function card(post, { withCover = true, level = 3 } = {}) {
-  return `<article class="card">
+  const note = post.kind === 'post' && isNote(post) ? ' card--note' : ''
+  return `<article class="card${note}">
   ${withCover ? `<a class="card__media" href="${post.url}" tabindex="-1" aria-hidden="true">${cover(post)}</a>` : ''}
   <p class="kicker">${kicker(post)}</p>
   <h${level} class="card__title"><a href="${post.url}">${esc(post.title)}</a></h${level}>
@@ -281,7 +296,7 @@ export function homePage({ posts, docGroups }) {
   const contents = indexed.filter((p) => p !== lead).slice(0, 6)
   const moreEpisodes = episodes.filter((p) => p !== lead).slice(0, 6)
   const notes = indexed.filter((p) => p.series !== 'podcast').slice(0, 6)
-  const clippings = posts.filter((p) => p.series === 'wechat').slice(0, 8)
+  const clippings = posts.filter((p) => p.seriesMeta.clip).slice(0, 8)
 
   const count = (id) => posts.filter((p) => p.series === id).length
   const docCount = docGroups.reduce((n, g) => n + g.docs.length, 0)
@@ -353,7 +368,12 @@ ${
     ? `<section class="band band--clip wrap">
   ${sectionHead(seriesInfo('wechat').title, '/blog/wechat', S.clipNote)}
   <ul class="clip-list">
-    ${clippings.map((p) => `<li><a href="${p.url}">${esc(p.title)}</a><span>${esc(p.account ?? '')}</span></li>`).join('')}
+    ${clippings
+      .map((p) => {
+        const label = isNote(p) ? [p.seriesMeta.short, p.account].filter(Boolean).join(' · ') : (p.account ?? '')
+        return `<li><a href="${p.url}">${esc(p.title)}</a><span>${esc(label)}</span></li>`
+      })
+      .join('')}
   </ul>
 </section>`
     : ''
@@ -370,9 +390,11 @@ export function articlePage({ post, prev, next, related }) {
           .join('')}</ol></details>`
       : ''
 
-  const notice = post.account
-    ? `<aside class="notice">${esc(S.repostNotice(post.account))}</aside>`
-    : ''
+  const notice = isNote(post) && post.account
+    ? `<aside class="notice">${esc(S.noteNotice(post.account))}</aside>`
+    : isReprint(post)
+      ? `<aside class="notice">${esc(S.repostNotice(post.account))}</aside>`
+      : ''
 
   return `
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -394,7 +416,7 @@ export function articlePage({ post, prev, next, related }) {
   </div>
   <footer class="article__foot">
     ${
-      post.kind === 'post' && !post.account
+      post.kind === 'post' && !isReprint(post)
         ? `<div class="author">${seal(' seal--md')}<div><p class="author__name">${esc(site.author.name)}</p><p>${esc(S.authorBio)}</p><p class="author__links"><a href="${lp('/about')}">${S.aboutAuthor}</a><a href="${lp('/feed.xml')}">${S.subscribe}</a></p></div></div>`
         : ''
     }
@@ -417,7 +439,7 @@ ${
 `
 }
 
-export function archivePage({ posts, active, title, description }) {
+export function archivePage({ posts, active, title, description, extras = [] }) {
   const tabs = [{ id: 'all', href: lp('/blog'), title: S.all }, ...series.filter((s) => s.count).map((s) => ({ id: s.id, href: lp(`/blog/${s.id}`), title: seriesInfo(s.id).title }))]
   const byYear = new Map()
   for (const p of posts) {
@@ -428,9 +450,9 @@ export function archivePage({ posts, active, title, description }) {
   const meta = active === 'all' ? null : seriesById.get(active)
 
   let listing
-  if (active !== 'all' && active !== 'wechat') {
+  if (active !== 'all' && !meta?.clip) {
     listing = `<div class="grid grid--3 grid--episodes">${posts.map((p) => card(p)).join('')}</div>`
-  } else if (active === 'wechat') {
+  } else if (meta?.clip) {
     const byAccount = new Map()
     for (const p of posts) {
       const k = p.account ?? S.other
@@ -438,12 +460,31 @@ export function archivePage({ posts, active, title, description }) {
       byAccount.get(k).push(p)
     }
     const accounts = [...byAccount.entries()].sort((a, b) => b[1].length - a[1].length)
-    listing = `<nav class="accounts" aria-label="${S.accountsAria}">${accounts
+    const extraGroups = []
+    if (active === 'wechat') {
+      const bySeries = new Map()
+      for (const p of extras) {
+        if (!bySeries.has(p.series)) bySeries.set(p.series, [])
+        bySeries.get(p.series).push(p)
+      }
+      for (const [id, list] of bySeries) extraGroups.push({ id, title: seriesInfo(id).title, list })
+    }
+    const aria = meta.clipKind === 'note' ? S.sourcesAria : S.accountsAria
+    listing = `<nav class="accounts" aria-label="${aria}">${accounts
       .map(([account, list]) => `<a href="#${encodeURIComponent(account)}">${esc(account)}<span>${list.length}</span></a>`)
+      .join('')}${extraGroups
+      .map((g) => `<a href="#clip-${g.id}">${esc(g.title)}<span>${g.list.length}</span></a>`)
       .join('')}</nav>${accounts
       .map(
         ([account, list]) =>
           `<section class="account" id="${esc(account)}"><h2 class="account__name">${esc(account)}<small>${S.count(list.length)}</small></h2><div class="grid grid--3">${list
+            .map((p) => card(p))
+            .join('')}</div></section>`,
+      )
+      .join('')}${extraGroups
+      .map(
+        (g) =>
+          `<section class="account" id="clip-${g.id}"><h2 class="account__name">${esc(g.title)}<small>${S.count(g.list.length)}</small></h2><div class="grid grid--3">${g.list
             .map((p) => card(p))
             .join('')}</div></section>`,
       )
