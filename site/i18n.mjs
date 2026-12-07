@@ -75,10 +75,12 @@ export const STRINGS = {
     notes: '手记',
     notesNote: '做 AI 产品、搭流水线、理财和生活里想明白的事。',
     docsNote: '能照着做的技术笔记。',
-    clipNote: '从别的公众号剪下来的好文章，版权归原作者。',
+    clipNote: '公众号文章和 B 站视频的读后摘要，版权归原作者。',
     toc: '本文目录',
     tocCount: (n) => `${n} 节`,
     repostNotice: (acc) => `本文转载自公众号「${acc}」，版权归原作者所有，仅作个人收藏与分享。如有不妥请联系删除。`,
+    noteBy: (author, source) => (source ? `文 / ${author}　来源「${source}」` : `文 / ${author}`),
+    noteNotice: (source) => `本文是 B 站 UP「${source}」视频的读后摘要，不是全文转载，也不是原片字幕或画面。版权归原作者。未经授权，请勿转载原片或本稿中的大段复述。`,
     subscribe: '订阅更新',
     pagerAria: '上一篇和下一篇',
     prevDoc: '上一篇手册',
@@ -94,6 +96,7 @@ export const STRINGS = {
     filterAria: '栏目筛选',
     count: (n) => `${n} 篇`,
     accountsAria: '公众号',
+    sourcesAria: '来源',
     other: '其他',
     archiveTitle: '往期文章',
     archiveDesc: (n) => `小举人的全部文章，共 ${n} 篇，按时间排列。`,
@@ -111,7 +114,7 @@ export const STRINGS = {
         <li><a href="${p('/blog/tech')}">手记</a>：做 AI 产品、搭 Agent 流水线、理财和生活里想明白的事。</li>
         <li><a href="${p('/docs')}">手册</a>：能照着做的技术笔记。</li>
       </ul>
-      <p>另外还有一个<a href="/blog/wechat">剪报</a>栏目，收着我从别的公众号读到的好文章，版权归原作者。</p>
+      <p>另外还有一个<a href="/blog/wechat">剪报</a>栏目，收着我从别的公众号读到的好文章，以及 B 站视频的读后摘要，版权归原作者。</p>
       <h2 id="subscribe">订阅</h2>
       <p>新文章会同步到 <a href="/feed.xml">RSS</a>。用 Feedly、Reeder、Folo 之类的阅读器订阅就行。</p>`,
     notFoundTitle: '这一页被裁掉了',
@@ -173,6 +176,8 @@ export const STRINGS = {
     toc: 'Contents',
     tocCount: (n) => `${n} sections`,
     repostNotice: (acc) => `Republished from ${acc}. All rights belong to the original author.`,
+    noteBy: (author, source) => (source ? `By ${author} · source: ${source}` : `By ${author}`),
+    noteNotice: (source) => `A reading note on a Bilibili video by ${source}, not a full reprint or a copy of the video. Rights remain with the original author. Do not republish the video or long stretches of this note without permission.`,
     subscribe: 'Subscribe',
     pagerAria: 'Previous and next',
     prevDoc: 'Previous manual',
@@ -188,6 +193,7 @@ export const STRINGS = {
     filterAria: 'Filter by section',
     count: (n) => `${n} ${n === 1 ? 'post' : 'posts'}`,
     accountsAria: 'Accounts',
+    sourcesAria: 'Sources',
     other: 'Other',
     archiveTitle: 'All articles',
     archiveDesc: (n) => `Every article on 小举人 in English, ${n} so far, newest first.`,
@@ -266,6 +272,8 @@ export const STRINGS = {
     toc: '目次',
     tocCount: (n) => `${n}節`,
     repostNotice: (acc) => `この記事は ${acc} から転載しています。著作権は原著者に帰属します。`,
+    noteBy: (author, source) => (source ? `文：${author}　出典「${source}」` : `文：${author}`),
+    noteNotice: (source) => `これは Bilibili の UP「${source}」による動画の読後要約であり、全文転載でも映像の転載でもありません。著作権は原著者に帰属します。`,
     subscribe: '更新を購読',
     pagerAria: '前後の記事',
     prevDoc: '前のマニュアル',
@@ -281,6 +289,7 @@ export const STRINGS = {
     filterAria: 'セクションで絞り込む',
     count: (n) => `${n}本`,
     accountsAria: 'アカウント',
+    sourcesAria: '出典',
     other: 'その他',
     archiveTitle: 'すべての記事',
     archiveDesc: (n) => `小举人の日本語記事すべて（${n}本）、新しい順。`,

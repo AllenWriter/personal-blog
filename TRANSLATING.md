@@ -13,7 +13,7 @@ A translation sits next to its source with a language suffix:
 | `content/blog/podcast/coffee-futures-origin.mdx` | `coffee-futures-origin.en.mdx` | `coffee-futures-origin.ja.mdx` |
 | `content/docs/multi-ssh.mdx` | `multi-ssh.en.mdx` | `multi-ssh.ja.mdx` |
 
-Never translate `content/blog/wechat/` (republished third-party articles).
+Never translate `content/blog/wechat/` (republished third-party articles) or `content/blog/bilibili/` (third-party video notes).
 Never edit a source `.mdx` file, `content/docs/meta.json`, or anything outside `content/`.
 
 ## Frontmatter

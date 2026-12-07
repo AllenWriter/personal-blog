@@ -28,7 +28,7 @@ series: podcast
 正文用普通 Markdown 写。
 ```
 
-- 栏目：`podcast`（冷知识盲盒）、`tech`、`finance`、`life`、`travel`、`wechat`（剪报）。栏目配置在 `site/config.mjs`。
+- 栏目：`podcast`（冷知识盲盒）、`tech`、`finance`、`life`、`travel`、`wechat`（公众号剪报）、`bilibili`（B 站视频的读后摘要，同属剪报，不要标成公众号转载）。栏目配置在 `site/config.mjs`。
 - 封面放在 `public/blog/covers/`，正文配图放在 `public/blog/<栏目>/<文章名>/`。
 - 图片下面紧跟一行 `*斜体*`，就会变成图注。
 - 冷知识盲盒的期数按日期自动编号。
@@ -63,7 +63,7 @@ npm run indexnow     # 可选：通知 Bing 等搜索引擎有更新
 ## 搜索引擎
 
 - `sitemap.xml`、`robots.txt`、`feed.xml` 都由构建自动生成。
-- 剪报栏目是转载内容，不进首页、往期和 RSS。默认带 `noindex`；`site/config.mjs` 里 `indexAccounts` 列出的公众号（目前是二小姐后花园）例外，可以进谷歌。
+- 剪报（`wechat` 公众号转载，以及 `bilibili` 视频读后摘要）不进首页主列表、往期和 RSS。默认带 `noindex`；`site/config.mjs` 里 `indexAccounts` 列出的公众号（目前是二小姐后花园）例外，可以进谷歌。
 - 旧的多语言地址（`/zh-CN/...`、`/en/...`、`/ja/...`）会 301 跳到新的中文地址。
 - 英文版和日文版：在原文旁边放 `文件名.en.mdx` / `文件名.ja.mdx`，网站自动生成 `/en/...`、`/ja/...` 页面和语言切换。还没翻译的页面会跳回中文原文。翻译规范见 [`TRANSLATING.md`](TRANSLATING.md)。
 

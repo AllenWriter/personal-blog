@@ -13,7 +13,7 @@ A personal magazine (blog) by Jens. Chinese-first, static, zero npm dependencies
 
 - **Keep zero dependencies.** Node built-ins only. Don't add a framework or npm package without asking.
 - Content is Markdown with YAML-ish frontmatter (`title`, `description`, `date`, `series`, `cover`, `author`, `account`). There is no MDX/JSX.
-- Series live in `site/config.mjs`. `indexed: false` (the `wechat` 剪报 column) keeps posts out of the home page, archive and feeds, and noindex. Only accounts the owner listed in `indexAccounts` may be indexed; don't add others without asking.
+- Series live in `site/config.mjs`. `indexed: false` keeps a column out of the home page's main stream, the archive and feeds, and noindex. The 剪报 column is `wechat` (WeChat reprints) plus `bilibili` (reading notes on Bilibili videos, `clipKind: 'note'` — do not label those as WeChat reprints). Only accounts the owner listed in `indexAccounts` may be indexed; don't add others without asking.
 - URLs: posts `/blog/<series>/<slug>`, manuals `/docs/<slug>`. Don't change existing URLs; add a line to `_redirects` (in `site/build.mjs`) if one must move.
 - Chinese is the source language. English and Japanese editions are `<slug>.en.mdx` / `<slug>.ja.mdx` files next to the source (see TRANSLATING.md); interface strings for all three live in `site/i18n.mjs`. Code, comments and commit messages are English.
 - Design tokens are CSS custom properties at the top of `site/styles.css`. Light and dark both have to work; check phone width (390px) too.
