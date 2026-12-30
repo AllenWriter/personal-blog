@@ -138,11 +138,8 @@ ${chrome === 'docs' ? docsFooter() : magazineFooter(stats)}
 
 function navItems() {
   return [
-    ['/', S.nav.home],
-    ['/blog/podcast', S.nav.podcast],
     ['/blog', S.nav.blog],
     ['/docs', S.nav.docs],
-    ['/blog/wechat', S.nav.wechat],
     ['/about', S.nav.about],
   ].filter(([, label]) => label)
 }

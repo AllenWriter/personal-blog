@@ -2,12 +2,12 @@
    Quiet paper and ink; the only loud thing is the seal in the masthead. */
 
 :root {
-  --paper: #fbfaf8;
-  --paper-2: #f2f0ec;
-  --ink: #1d1c1a;
-  --ink-2: #55524c;
-  --ink-3: #8a867e;
-  --rule: #e6e2db;
+  --paper: hsl(40 30% 97%);
+  --paper-2: hsl(38 22% 92%);
+  --ink: hsl(22 14% 7%);
+  --ink-2: hsl(30 6% 40%);
+  --ink-3: hsl(36 16% 65%);
+  --rule: hsl(36 16% 85%);
   --rule-strong: #1d1c1a;
   --seal: #b42a1a;
   --seal-ink: #fdf7f2;
