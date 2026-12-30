@@ -289,10 +289,13 @@ function sectionHead(title, href, note = '') {
 export function homePage({ posts, docGroups }) {
   const indexed = posts.filter((p) => p.listed)
   const episodes = indexed.filter((p) => p.series === 'podcast')
-  const lead = episodes[0] ?? indexed[0]
-  const contents = indexed.filter((p) => p !== lead).slice(0, 6)
-  const moreEpisodes = episodes.filter((p) => p !== lead).slice(0, 6)
-  const notes = indexed.filter((p) => p.series !== 'podcast').slice(0, 6)
+  // Own writing first: lead, contents and the first grid are Jens's articles.
+  // 冷知识盲盒 stays, but below the writing; clippings stay last and muted.
+  const own = indexed.filter((p) => p.series !== 'podcast')
+  const lead = own[0] ?? indexed[0]
+  const contents = own.filter((p) => p !== lead).slice(0, 6)
+  const notes = own.filter((p) => p !== lead).slice(0, 6)
+  const moreEpisodes = episodes.slice(0, 3)
   const clippings = posts.filter((p) => p.seriesMeta.clip).slice(0, 8)
 
   const count = (id) => posts.filter((p) => p.series === id).length
@@ -303,12 +306,8 @@ export function homePage({ posts, docGroups }) {
 
   return `
 <section class="intro wrap" aria-label="${S.introAria}">
+  <p class="intro__eyebrow">${esc(site.author.name)} · ${esc(site.tagline)}</p>
   <p class="intro__line">${S.intro({ name: esc(site.author.name), eps: count('podcast'), notes: count('tech'), docs: docCount, p: lp })}</p>
-  <div class="blindbox">
-    <button type="button" class="blindbox__open" data-blindbox data-again="${S.blindboxAgain}">${S.blindbox}</button>
-    <a class="blindbox__result" href="${lead.url}" hidden aria-live="polite"></a>
-    <script type="application/json" id="blindbox-data">${JSON.stringify(box).replace(/</g, '\\u003c')}</script>
-  </div>
 </section>
 
 <section class="front wrap">
@@ -326,7 +325,7 @@ export function homePage({ posts, docGroups }) {
     <ol>
       ${contents
         .map(
-          (p) => `<li><a href="${p.url}"><span class="contents__series">${esc(p.seriesMeta.short)}</span><span class="contents__headline">${esc(p.title)}</span></a></li>`,
+          (p, i) => `<li><a href="${p.url}"><span class="contents__no">${String(i + 1).padStart(2, '0')}</span><span class="contents__body"><span class="contents__series">${esc(p.seriesMeta.short)}</span><span class="contents__headline">${esc(p.title)}</span></span></a></li>`,
         )
         .join('')}
     </ol>
@@ -334,15 +333,8 @@ export function homePage({ posts, docGroups }) {
   </aside>
 </section>
 
-<section class="band wrap" aria-labelledby="show">
-  ${sectionHead(seriesInfo('podcast').title, lp('/blog/podcast'), S.podcastNote)}
-  <div class="grid grid--3">
-    ${moreEpisodes.map((p) => card(p)).join('')}
-  </div>
-</section>
-
 ${hasNotes ? `<section class="band wrap">
-  ${sectionHead(S.notes, lp('/blog/tech'), S.notesNote)}
+  ${sectionHead(S.notes, lp('/blog'), S.notesNote)}
   <div class="grid grid--3">
     ${notes.map((p) => card(p)).join('')}
   </div>
@@ -359,6 +351,18 @@ ${hasDocs ? `<section class="band wrap">
       .join('')}
   </div>
 </section>` : ''}
+
+<section class="band wrap" aria-labelledby="show">
+  ${sectionHead(seriesInfo('podcast').title, lp('/blog/podcast'), S.podcastNote)}
+  <div class="blindbox">
+    <button type="button" class="blindbox__open" data-blindbox data-again="${S.blindboxAgain}">${S.blindbox}</button>
+    <a class="blindbox__result" href="${episodes[0]?.url ?? lp('/blog/podcast')}" hidden aria-live="polite"></a>
+    <script type="application/json" id="blindbox-data">${JSON.stringify(box).replace(/</g, '\\u003c')}</script>
+  </div>
+  <div class="grid grid--3">
+    ${moreEpisodes.map((p) => card(p)).join('')}
+  </div>
+</section>
 
 ${
   clippings.length

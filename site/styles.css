@@ -580,3 +580,39 @@ a:hover { color: var(--seal); }
 :root:lang(en) .prose { letter-spacing: 0; line-height: 1.75; }
 :root:lang(en) .article__title, :root:lang(en) .lead__title { letter-spacing: -0.005em; word-break: normal; }
 :root:lang(ja) .prose { letter-spacing: 0.02em; }
+
+/* ------------------------------------------- editorial front (ReactBits-inspired)
+   Big serif headlines, numbered contents, hairlines, one yellow accent.
+   Zero dependencies: motion is CSS-only and respects reduced-motion above. */
+:root { --accent: hsl(48 100% 50%); --radius: 12px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --accent: hsl(48 90% 55%); } }
+:root[data-theme='dark'] { --accent: hsl(48 90% 55%); }
+.intro { margin-top: 44px; }
+.intro__eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); }
+.intro__eyebrow::before { content: ''; display: inline-block; width: 28px; height: 3px; background: var(--accent); vertical-align: middle; margin-right: 12px; }
+.intro__line { font-size: clamp(22px, 3.2vw, 32px); line-height: 1.65; color: var(--ink); max-width: 46rem; }
+.intro__line a { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.front { margin-top: 48px; }
+.lead__media .cover { border-radius: 16px; }
+.lead__title { font-size: clamp(32px, 5vw, 52px); line-height: 1.22; }
+.lead__title a { background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0% 0.32em; background-position: 0 92%; transition: background-size 0.35s var(--ease-out); }
+.lead__title a:hover { color: var(--ink); background-size: 100% 0.32em; }
+.contents__title { letter-spacing: 0.22em; font-size: 14px; }
+.contents li a { grid-template-columns: 2.2em 1fr; align-items: baseline; }
+.contents__no { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+.contents__body { display: grid; gap: 4px; }
+.contents li a:hover .contents__no { color: var(--seal); }
+.section-head { border-top-width: 2px; }
+.section-head h2 { font-size: clamp(26px, 3vw, 34px); }
+.card { transition: transform 0.25s var(--ease-out); }
+@media (hover: hover) { .card:hover { transform: translateY(-4px); } .card:hover .cover { box-shadow: 0 16px 32px color-mix(in srgb, var(--ink) 14%, transparent); } }
+.card .cover { transition: box-shadow 0.25s var(--ease-out); }
+.kicker a { background: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--ink); padding: 1px 8px; border-radius: 999px; }
+.band { margin-top: 80px; }
+.band--clip { opacity: 0.92; }
+.blindbox { margin-bottom: 28px; }
+@media (max-width: 40rem) {
+  .intro { margin-top: 28px; }
+  .band { margin-top: 56px; }
+  .lead__title { font-size: 30px; }
+}
